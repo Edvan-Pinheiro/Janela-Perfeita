@@ -1,281 +1,608 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon"href="ico-J-N.png"type="image/x-icon"/>
-    <title>Janela</title>
-</head>
-<style>
-    body {
-        background-image: url(001.png);
-        background-size: auto;
-        background-repeat: no-repeat;
-        background-position: center;
-        overflow: hidden
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="ico-J-N.png" type="image/png">
+  <title>Janela Dark | Modelo de Janela</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
     }
-    /*Janela inicio*/
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #090b0f;
+      background-image: url(001.png);
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-attachment: fixed;
+      overflow: hidden;
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #f4f4f5;
+    }
+
+    /* Janela Dark */
     .janela {
-        width: calc(70% - 10px);
-        height: calc(55% - 10px);
-        min-width: 755px;
-        min-height: 105px;
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        -webkit-transform: translate(-50%, -50%);
-        -ms-transform: translate(-50%, -50%);
-        background-color: #000a;
-        padding: 42px 5px 3px 110px;
-        box-sizing: border-box;
-        box-shadow: 0 0 30px #0008;
-        border-radius: 8px;
-        border: 1px solid #7778;
-        backdrop-filter: blur(100px);
-        overflow: hidden;
-        transform: translateZ(0) translate(-50%, -50%) scale(1);
-        user-select: none
+      width: min(860px, calc(100vw - 20px));
+      height: min(490px, calc(100vh - 110px));
+      min-width: 280px;
+      min-height: 46px;
+      position: absolute;
+      top: 47%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: rgba(10, 12, 16, 0.72);
+      padding-top: 44px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72);
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      overflow: hidden;
+      user-select: none;
+      transition: width 0.14s ease, height 0.14s ease;
+    }
+
+    .janela.is-dragging {
+      transition: none;
+    }
+
+    .janela.is-minimized {
+      width: min(400px, calc(100vw - 20px));
+      height: 44px;
+    }
+
+    .janela.maximizada {
+      width: calc(100vw - 20px);
+      height: calc(100vh - 96px);
     }
 
     .barraJanela {
-        background: linear-gradient(to bottom, #333, #222);
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        padding: 12px;
-        padding-left: 16px;
-        overflow: hidden;
-        text-align: center;
-        box-shadow: 0 0 25px #0005
+      background: linear-gradient(to bottom, #35353a, #212125);
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: grab;
+      touch-action: none;
     }
 
-    .btnJanela{
-        position: relative;
-        float: left;
-        width: 12px;
-        height: 12px;
-        margin-right: 7px;
-        margin-top: 4px;
-        cursor: pointer;
-        background: linear-gradient(to bottom, #f23, #f238);
-        border-radius: 50%
-    }.btnJanela::before,.btnJanela::after{
-        content: '';
-        position: absolute;
-        border-radius: 50%;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(to bottom,#fffb,#fff5);
-        cursor: pointer
-    }.btnJanela::before{left: 20px}.btnJanela::after{left: 40px}
-
-    .barraJanela z {
-        position: relative;
-        float: left;
-        left: 49px;
-        padding: 1px 4px;
-        color: #fffa;
-        background: linear-gradient(to bottom, #444, #333);
-        border: 0px;
-        border-radius: 5px;
-        font-size: 16px;
-        cursor: pointer;
-        user-select: none;
-        margin: -2px 2px
+    .barraJanela.is-grabbing {
+      cursor: grabbing;
     }
 
-    .barraJanela span {
-        color: #fffa;
-        font-family: monospace;
-        font-size: 14px;
-        user-select: none
+    .bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 2;
     }
 
-    .barraJanela img {
-        position: relative;
-        float: right;
-        right: 2px;
-        width: 28px;
-        margin: -5px -8px -10px 80px;
-        border-radius: 5px;
-        box-shadow: 0 0 5px #000;
-        user-select: none
+    .dots-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btnDot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.35);
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .btnDot--red {
+      background: linear-gradient(to bottom, #ff4048, #d91e2a);
+    }
+
+    .btnDot--gray1 {
+      background: linear-gradient(to bottom, #f4f4f5, #a1a1aa);
+    }
+
+    .btnDot--gray2 {
+      background: linear-gradient(to bottom, #e4e4e7, #8b8b95);
+    }
+
+    .tools-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 4px;
+    }
+
+    .toolBtn {
+      padding: 3px 7px;
+      color: #e4e4e7;
+      background: linear-gradient(to bottom, #45454b, #303036);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 5px;
+      font-size: 13px;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+
+    .toolBtn:hover,
+    .toolBtn.is-active {
+      background: linear-gradient(to bottom, #575760, #3d3d45);
+      border-color: rgba(255, 255, 255, 0.38);
+      color: #ffffff;
+    }
+
+    .win-title {
+      color: #f4f4f5;
+      font-size: 13px;
+      font-weight: 600;
+      pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.7);
+      object-fit: cover;
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+
+    .win-body {
+      display: flex;
+      height: 100%;
+      width: 100%;
+    }
+
+    .dark-sidebar {
+      width: 150px;
+      background: rgba(15, 16, 20, 0.85);
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .janela.is-menu-hidden .dark-sidebar {
+      display: none;
+    }
+
+    .dark-nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #d4d4d8;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .dark-nav-btn:hover,
+    .dark-nav-btn.is-active {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
     }
 
     .conteudoJanela {
-        background: #363636;
-        color: #fffa;
-        height: 100%;
-        width: 100%;
-        top: 0;
-        left: 20%;
-        right: 0;
-        padding: 5px;
-        overflow: scroll;
-        scrollbar-width: thin;
-        box-shadow: 0 0 45px #0005;
-        scrollbar-color: #444 #363636;
-        scrollbar-width: thin;
-        border: 1px solid#7777;
-        &::-webkit-scrollbar {
-            width: 4px;
-        }
-
-        &::-webkit-scrollbar-thumb {
-            background-color: #333;
-            border-radius: 5px;
-        }
-
-        &::-webkit-scrollbar-track {
-            background-color: #363636;
-        }
-        -ms-overflow-style: none;
-        scrollbar-color: #444 #363636;
-        scrollbar-width: thin;
-        html {
-            scrollbar-width: none;
-        }
-
-        &::-webkit-scrollbar {
-            display: none;
-        }
-    }
-/*
-    .conteudoJanela img{
-        width: 200px;
-        border-radius: 30px;
-        box-shadow: 0 0 15px #000a;
-        border: 1px solid#7777;
-        margin: 2px
+      background: #2f2f34;
+      color: #f4f4f5;
+      flex: 1;
+      height: 100%;
+      padding: 16px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #52525b #2f2f34;
+      user-select: text;
     }
 
-    .conteudoJanela button {
-        padding: 4px 15px;
-        color: #fffa;
-        background: linear-gradient(to bottom, #333, #222);
-        border: 1px solid#7777;
-        border-radius: 5px;
-        font-size: 12px;
-        cursor: pointer;
-        margin: 2px
+    .conteudoJanela h2 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: #ffffff;
     }
-    /*Janela Fim*/
-    /*Barra de Itens inicio*/
+
+    .conteudoJanela p {
+      margin: 0 0 10px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #d4d4d8;
+    }
+
+    .conteudoJanela button,
+    .conteudoJanela a.actionBtn {
+      padding: 7px 14px;
+      color: #f4f4f5;
+      background: linear-gradient(to bottom, #3f3f46, #27272a);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      margin: 4px 6px 4px 0;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .conteudoJanela button:hover,
+    .conteudoJanela a.actionBtn:hover {
+      border-color: #ffffff;
+    }
+
+    .dark-status {
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      color: #e4e4e7;
+    }
+
+    /* Barra Dock Global */
     .barraGlobal {
-        display:flex;
-        position: absolute;
-        float: left;
-        left: calc(50% - 175px);
-        top: calc(100% - 60px);
-        width: 350px;
-        user-select: none;
-        height: 50px
+      display: flex;
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 14px;
+      width: min(410px, calc(100vw - 16px));
+      height: 54px;
+      gap: 6px;
+      user-select: none;
+      z-index: 20;
     }
 
     .menuGlobal {
-        display:flex;
-        align-items: center;
-        background-color: #1118;
-        width: calc(70% - 5px);
-        height: calc(100% - 2px);
-        margin: 0 3px 0 0;
-        backdrop-filter: blur(100px);
-        border: 1px solid#7778;
-        box-shadow: 0 0 10px #000b;
-        border-radius: 10px
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background-color: rgba(18, 18, 22, 0.82);
+      flex: 1.65;
+      padding: 0 6px;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.72);
+      border-radius: 12px;
     }
 
-    .menuGlobal img {
-        width: 42px;
-        border-radius: 8px;
-        cursor: pointer;
-        margin: 0 3px
+    .dockBtn {
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 2px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .dockBtn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .dockBtn img {
+      width: 38px;
+      height: 38px;
+      border-radius: 7px;
+      object-fit: cover;
+      display: block;
     }
 
     .itensGlobal {
-        background-color: #1118;
-        width: calc(30% - 5px);
-        height: calc(100% - 2px);
-        margin: 0 0 0 2px;
-        backdrop-filter: blur(100px);
-        border: 1px solid#7778;
-        box-shadow: 0 0 10px #000b;
-        border-radius: 10px
+      background-color: rgba(18, 18, 22, 0.82);
+      flex: 1;
+      padding: 6px 8px;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.72);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
     }
 
     .itensGlobal p {
-        color: #fff5;
-        font-family: monospace;
-        font-size: 13px;
-        margin: 0 5px
+      color: #d4d4d8;
+      font-family: inherit;
+      font-size: 11px;
+      line-height: 1.3;
+      margin: 0;
     }
-    /*Barra de Itens fim*/
-</style>
 
+    @media only screen and (max-width: 640px) {
+      .janela {
+        width: calc(100vw - 16px);
+        height: min(500px, calc(100vh - 104px));
+      }
+
+      .dark-sidebar {
+        width: 116px;
+        padding: 8px 6px;
+      }
+
+      .tools-row {
+        display: none;
+      }
+
+      .itensGlobal {
+        display: none;
+      }
+    }
+  </style>
+</head>
 <body>
-    <!--Janela inicio-->
-    <div class="janela">
-        <div class="barraJanela">
-            <div class="btnJanela"></div><span>Modelo de janela</span>
-            <z>☰</z><z>⌬</z><z>⌥</z><z>⌨</z><img src="ico-J-N.png">
+  <main class="janela" id="darkWindow" role="application" aria-label="Modelo de janela escura">
+    <div class="barraJanela" id="darkBar">
+      <div class="bar-left">
+        <div class="dots-row">
+          <button type="button" class="btnDot btnDot--red" id="btnDarkClose" aria-label="Fechar janela"></button>
+          <button type="button" class="btnDot btnDot--gray1" id="btnDarkMin" aria-label="Minimizar janela"></button>
+          <button type="button" class="btnDot btnDot--gray2" id="btnDarkMax" aria-label="Maximizar janela"></button>
         </div>
-        <div class="conteudoJanela">
-            <!--<img src="ico-J-N.png">
-            <button>Aplicar</button>-->
+        <div class="tools-row">
+          <button type="button" class="toolBtn" id="toolMenu" title="Alternar menu lateral" aria-label="Alternar menu lateral">☰</button>
+          <button type="button" class="toolBtn" id="toolBlur" title="Alternar transparencia" aria-label="Alternar transparencia">⌬</button>
+          <button type="button" class="toolBtn" id="toolCenter" title="Centralizar janela" aria-label="Centralizar janela">⌥</button>
+          <button type="button" class="toolBtn" id="toolKeys" title="Atalhos de teclado" aria-label="Atalhos de teclado">⌨</button>
         </div>
-    </div>
-    <!--Janela fim-->
-    <!--Barra Menu inicio-->
-    <div class="barraGlobal">
-        <div class="menuGlobal">
-            <img src="ico-N-1.png">
-            <img src="ico-J-N.png">
-            <img src="001.png">
-            <img src="ico-J-N.png">
-            <img src="ico-J-N.png">
-        </div>
-        <div class="itensGlobal">
-            <p><b>Apenas uma ideia de janela...</p>
-        </div>
-    </div>
-    <!--Barra Menu fim-->
-</body>
-<script>
-    const janelas = document.querySelectorAll('.janela');
-    janelas.forEach(janela => {
-        let isDragging = false;
-        let offsetX, offsetY
-        const iniciarArraste = (e) => {
-            if (e.target.classList.contains('barraJanela')) {
-                isDragging = true;
-                const janelaRect = janela.getBoundingClientRect();
-                offsetX = e.clientX - janelaRect.left - (janelaRect.width / 2);
-                offsetY = e.clientY - janelaRect.top - (janelaRect.height / 2);
-                janela.style.cursor = 'grabbing'
-            }
-        };
-        const pararArraste = () => {
-            if (isDragging) {
-                isDragging = false;
-                janela.style.userSelect = 'auto';
-                janela.style.cursor = 'default'
-            }
-        };
-        const arrastarJanela = (e) => {
-            const isMaximizada = janela.classList.contains('maximizada');
-            if (!isMaximizada && isDragging) {
-                const newX = e.clientX - offsetX;
-                const newY = e.clientY - offsetY;
-                janela.style.left = `${newX}px`;
-                janela.style.top = `${newY}px`
-            }
-        };
-        janela.addEventListener('mousedown', iniciarArraste);
-        document.addEventListener('mouseup', pararArraste);
-        document.addEventListener('mousemove', arrastarJanela)
-    })
-</script>
+      </div>
 
+      <span class="win-title">Modelo de janela</span>
+
+      <img class="bar-icon" src="ico-J-N.png" alt="Icone da janela escura">
+    </div>
+
+    <div class="win-body">
+      <aside class="dark-sidebar" aria-label="Menu da variante escura">
+        <button type="button" class="dark-nav-btn is-active" data-dark-panel="visao">Visão Dark</button>
+        <button type="button" class="dark-nav-btn" data-dark-panel="atalhos">Atalhos</button>
+        <a class="dark-nav-btn" href="../index.html">Versão Clara</a>
+      </aside>
+
+      <section class="conteudoJanela" aria-live="polite">
+        <div id="darkPanelVisao">
+          <h2>Janela Dark: Edição Monocromática</h2>
+          <p>Variante escura do componente Janela Perfeita com papel de parede lunar, barra dock global funcional e arraste com travamento dentro da tela.</p>
+          <button type="button" id="btnToggleBlur">Alternar Transparência</button>
+          <button type="button" id="btnDarkReset">Centralizar Janela</button>
+          <a class="actionBtn" href="../index.html">Voltar ao Tema Padrão</a>
+        </div>
+
+        <div id="darkPanelAtalhos" hidden>
+          <h2>Atalhos de Janela</h2>
+          <p>Clique ou toque na barra superior para mover livremente, use os botões da barra dock no rodapé para trocar de painel ou reabrir a janela fechada.</p>
+          <p>Teclas úteis: <strong>M</strong> alterna maximizar e <strong>R</strong> restaura o centro.</p>
+        </div>
+
+        <div class="dark-status" id="darkStatus" role="status">
+          Variante dark pronta. Posição centralizada.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <nav class="barraGlobal" aria-label="Barra dock inferior">
+    <div class="menuGlobal">
+      <button type="button" class="dockBtn" id="dockRestore" title="Abrir ou focar janela">
+        <img src="ico-N-1.png" alt="Abrir janela">
+      </button>
+      <button type="button" class="dockBtn" id="dockCenter" title="Centralizar janela">
+        <img src="ico-J-N.png" alt="Centralizar">
+      </button>
+      <button type="button" class="dockBtn" id="dockWallpaper" title="Alternar painel Visao">
+        <img src="001.png" alt="Painel Visao">
+      </button>
+      <button type="button" class="dockBtn" id="dockKeys" title="Atalhos">
+        <img src="ico-J-N.png" alt="Atalhos">
+      </button>
+    </div>
+    <div class="itensGlobal">
+      <p><b>Apenas uma ideia de janela...</b></p>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      var janela = document.getElementById('darkWindow');
+      var barra = document.getElementById('darkBar');
+      var darkStatus = document.getElementById('darkStatus');
+      var btnDarkClose = document.getElementById('btnDarkClose');
+      var btnDarkMin = document.getElementById('btnDarkMin');
+      var btnDarkMax = document.getElementById('btnDarkMax');
+      var toolMenu = document.getElementById('toolMenu');
+      var toolBlur = document.getElementById('toolBlur');
+      var toolCenter = document.getElementById('toolCenter');
+      var toolKeys = document.getElementById('toolKeys');
+      var btnToggleBlur = document.getElementById('btnToggleBlur');
+      var btnDarkReset = document.getElementById('btnDarkReset');
+      var dockRestore = document.getElementById('dockRestore');
+      var dockCenter = document.getElementById('dockCenter');
+      var dockWallpaper = document.getElementById('dockWallpaper');
+      var dockKeys = document.getElementById('dockKeys');
+      var navBtns = document.querySelectorAll('.dark-nav-btn[data-dark-panel]');
+      var panelVisao = document.getElementById('darkPanelVisao');
+      var panelAtalhos = document.getElementById('darkPanelAtalhos');
+
+      var isDragging = false;
+      var hasMoved = false;
+      var isMinimized = false;
+      var highContrast = false;
+      var startX = 0;
+      var startY = 0;
+      var winLeft = 0;
+      var winTop = 0;
+
+      function updateStatus(msg) {
+        darkStatus.textContent = msg;
+      }
+
+      function showWindow() {
+        janela.style.display = '';
+        updateStatus('Janela escura ativa na area de trabalho.');
+      }
+
+      function centerDarkWindow() {
+        showWindow();
+        hasMoved = false;
+        isMinimized = false;
+        janela.classList.remove('is-minimized', 'maximizada');
+        janela.style.left = '50%';
+        janela.style.top = '47%';
+        janela.style.transform = 'translate(-50%, -50%)';
+        updateStatus('Janela centralizada no tamanho padrão.');
+      }
+
+      function switchDarkPanel(name) {
+        showWindow();
+        for (var i = 0; i < navBtns.length; i++) {
+          var b = navBtns[i];
+          b.classList.toggle('is-active', b.getAttribute('data-dark-panel') === name);
+        }
+        panelVisao.hidden = name !== 'visao';
+        panelAtalhos.hidden = name !== 'atalhos';
+        updateStatus('Seção selecionada: ' + name + '.');
+      }
+
+      function toggleBlurMode() {
+        highContrast = !highContrast;
+        janela.style.backgroundColor = highContrast ? 'rgba(18, 18, 22, 0.96)' : 'rgba(10, 12, 16, 0.72)';
+        updateStatus(highContrast ? 'Modo opaco de alto contraste ativado.' : 'Transparência glass dark ativada.');
+      }
+
+      btnDarkClose.addEventListener('click', function () {
+        janela.style.display = 'none';
+      });
+
+      btnDarkMin.addEventListener('click', function () {
+        janela.classList.remove('maximizada');
+        isMinimized = !isMinimized;
+        janela.classList.toggle('is-minimized', isMinimized);
+        updateStatus(isMinimized ? 'Janela minimizada.' : 'Janela restaurada.');
+      });
+
+      btnDarkMax.addEventListener('click', function () {
+        isMinimized = false;
+        janela.classList.remove('is-minimized');
+        var maxOn = janela.classList.toggle('maximizada');
+        janela.style.left = '50%';
+        janela.style.top = '47%';
+        janela.style.transform = 'translate(-50%, -50%)';
+        hasMoved = false;
+        updateStatus(maxOn ? 'Janela maximizada.' : 'Janela restaurada.');
+      });
+
+      toolMenu.addEventListener('click', function () {
+        var hiddenMenu = janela.classList.toggle('is-menu-hidden');
+        updateStatus(hiddenMenu ? 'Menu lateral oculto.' : 'Menu lateral visivel.');
+      });
+
+      toolBlur.addEventListener('click', toggleBlurMode);
+      btnToggleBlur.addEventListener('click', toggleBlurMode);
+      toolCenter.addEventListener('click', centerDarkWindow);
+      btnDarkReset.addEventListener('click', centerDarkWindow);
+      toolKeys.addEventListener('click', function () { switchDarkPanel('atalhos'); });
+
+      dockRestore.addEventListener('click', showWindow);
+      dockCenter.addEventListener('click', centerDarkWindow);
+      dockWallpaper.addEventListener('click', function () { switchDarkPanel('visao'); });
+      dockKeys.addEventListener('click', function () { switchDarkPanel('atalhos'); });
+
+      for (var i = 0; i < navBtns.length; i++) {
+        navBtns[i].addEventListener('click', function () {
+          switchDarkPanel(this.getAttribute('data-dark-panel'));
+        });
+      }
+
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'm' || ev.key === 'M') {
+          btnDarkMax.click();
+        } else if (ev.key === 'r' || ev.key === 'R') {
+          centerDarkWindow();
+        }
+      });
+
+      barra.addEventListener('pointerdown', function (ev) {
+        if (ev.target.closest('button')) {
+          return;
+        }
+        if (janela.classList.contains('maximizada')) {
+          return;
+        }
+        var rect = janela.getBoundingClientRect();
+        if (!hasMoved) {
+          janela.style.left = rect.left + 'px';
+          janela.style.top = rect.top + 'px';
+          janela.style.transform = 'none';
+          hasMoved = true;
+        }
+        isDragging = true;
+        startX = ev.clientX;
+        startY = ev.clientY;
+        winLeft = parseFloat(janela.style.left) || rect.left;
+        winTop = parseFloat(janela.style.top) || rect.top;
+        janela.classList.add('is-dragging');
+        barra.classList.add('is-grabbing');
+        try {
+          barra.setPointerCapture(ev.pointerId);
+        } catch (err) {
+          // noop
+        }
+      });
+
+      barra.addEventListener('pointermove', function (ev) {
+        if (!isDragging) {
+          return;
+        }
+        var rect = janela.getBoundingClientRect();
+        var maxLeft = Math.max(8, window.innerWidth - rect.width - 8);
+        var maxTop = Math.max(8, window.innerHeight - rect.height - 82);
+        var nextLeft = Math.max(8, Math.min(maxLeft, winLeft + (ev.clientX - startX)));
+        var nextTop = Math.max(8, Math.min(maxTop, winTop + (ev.clientY - startY)));
+        janela.style.left = Math.round(nextLeft) + 'px';
+        janela.style.top = Math.round(nextTop) + 'px';
+        updateStatus('Movendo janela: x=' + Math.round(nextLeft) + 'px, y=' + Math.round(nextTop) + 'px');
+      });
+
+      function stopDrag() {
+        if (!isDragging) {
+          return;
+        }
+        isDragging = false;
+        janela.classList.remove('is-dragging');
+        barra.classList.remove('is-grabbing');
+      }
+
+      barra.addEventListener('pointerup', stopDrag);
+      barra.addEventListener('pointercancel', stopDrag);
+    })();
+  </script>
+</body>
 </html>
